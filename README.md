@@ -1,6 +1,6 @@
 # Search Engine : Technical Documentation
 
-This version keeps the same structure but updates all API examples to use queries drawn from the uploaded Sherlock Holmes texts in `Dataset/`.
+This version keeps the same structure but updates all API examples to use queries drawn from the Sherlock Holmes texts in `Dataset/`.
 
 ---
 
@@ -27,14 +27,11 @@ This version keeps the same structure but updates all API examples to use querie
 
 * Walk dataset files, tokenize with regex `\b\w+\b`, normalize to lowercase.
 * Append token position to postings list.
-* **Time Complexity**: O(T), T = total tokens.
-* **Space**: proportional to unique tokens + postings.
 
 **Keyword Search (`search_keyword`)**
 
 * Lookup postings: `index[token]` → doc\_id → positions.
 * Output includes positions (e.g., token offsets) and title.
-* **Complexity**: O(d), d = docs containing token.
 
 **Boolean Search (`search_keywords_bool`)**
 
@@ -44,12 +41,6 @@ This version keeps the same structure but updates all API examples to use querie
 **Phrase Search (`phrase_search`)**
 
 * For tokens w1..wn, iterate docs with w1 and check aligned positions (p..p+n-1).
-
-**Edge Cases**
-
-* Non-ASCII files: load with `utf-8`, fallback `latin-1`.
-* Non-word characters ignored.
-* Empty queries ignored.
 
 ---
 
@@ -71,120 +62,11 @@ This version keeps the same structure but updates all API examples to use querie
 * ES `script_score`: `cosineSimilarity(params.query_vector, 'embedding') + 1.0`.
 * Return top-K hits (score-desc).
 
-**Notes**
-
-* Disable TLS only for local dev; **enable TLS in production**.
-
 ---
 
 ## 3. Backend API Contract (Flask)
 
 All endpoints return JSON with a `results` array. Below, examples use **queries from the Holmes corpus**.
-
-### `/api/search` (POST) — Keyword
-
-**Request:**
-
-```json
-{
-  "query": "Moriarty"
-}
-```
-
-**Response (example):**
-
-```json
-{
-  "query": "Moriarty",
-  "results": [
-    {
-      "title": "The Valley of Fear.txt",
-      "positions": [1352, 1366, 2210],
-      "text": "...the famous scientific criminal, Professor Moriarty..."
-    }
-  ]
-}
-```
-
-### `/api/boolean_search` (POST) — Boolean AND/OR
-
-**Request (AND):**
-
-```json
-{
-  "keywords": ["Agra", "treasure"],
-  "bool_op": "AND"
-}
-```
-
-**Response (example):**
-
-```json
-{
-  "keywords": ["Agra", "treasure"],
-  "bool_op": "AND",
-  "results": [
-    {
-      "title": "The Sign of Four.txt",
-      "text": "...the Great Agra treasure..."
-    }
-  ]
-}
-```
-
-**Request (OR):**
-
-```json
-{
-  "keywords": ["Baskerville", "moor"],
-  "bool_op": "OR"
-}
-```
-
-**Response (example):**
-
-```json
-{
-  "keywords": ["Baskerville", "moor"],
-  "bool_op": "OR",
-  "results": [
-    {
-      "title": "The Hound of Baskervilles.txt",
-      "text": "...upon the grim Devonshire moor...Sir Henry Baskerville..."
-    }
-  ]
-}
-```
-
-### `/api/phrase_search` (POST) — Exact Phrase
-
-**Request:**
-
-```json
-{
-  "phrase": "Baker Street"
-}
-```
-
-**Response (example):**
-
-```json
-{
-  "phrase": "Baker Street",
-  "results": [
-    {
-      "title": "A Study in Scarlet.txt",
-      "positions": [512],
-      "text": "...we took rooms at 221B, Baker Street..."
-    },
-    {
-      "title": "The Sign of Four.txt",
-      "positions": [104],
-      "text": "...at Baker Street Holmes resumed his experiments..."
-    }
-  ]
-}
-```
 
 ### `/api/semantic_search` (POST) — Vector Search
 
@@ -225,14 +107,9 @@ All endpoints return JSON with a `results` array. Below, examples use **queries 
 }
 ```
 
-> Notes on examples: Titles match dataset filenames. `positions` are token-offset examples, not byte indices. Snippets are trimmed server-side and then highlighted on the client.
-
 ---
 
 ## 4. Frontend Architecture
-
-* **Templates**: `templates/base.html` + components (`search_form.html`, `results.html`).
-* **Static**: `static/css/styles.css`, `static/js/app.js`.
 
 **Responsibilities**
 
@@ -264,14 +141,12 @@ python3 app.py             # Run Flask app
 
 * `ELASTIC_URL` (default `http://127.0.0.1:9200`)
 * `ELASTIC_USER`, `ELASTIC_PW`
-* `SEMANTIC_MODEL_NAME` (optional)
 
-Security Note: TLS checks are disabled in dev. Enable TLS in production.
 
 ---
 
-## Optional Next Steps
+## 6. References
 
-* Add sequence diagrams for **semantic indexing** and **query flow**.
-* Add a one-page **Quickstart** to `README.md`.
-* Add unit tests for **inverted-index** functions (keyword/boolean/phrase).
+* [Cosine similarity in Elasticsearch](https://www.elastic.co/search-labs/blog/text-similarity-search-with-vectors-in-elasticsearch)   
+* [Sentence Transformer: SBERT](https://sbert.net/)   
+* [Flask](https://flask.palletsprojects.com/en/stable/)
