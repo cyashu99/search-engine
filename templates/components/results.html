@@ -1,0 +1,47 @@
+<section class="results" id="results" aria-live="polite">
+  {% if search_type == 'boolean' %}
+    {% if query and query2 %}
+      <div class="user-query">{{ query }} <span class="pill pill-meta">{{ bool_op }}</span> {{ query2 }}</div>
+    {% endif %}
+  {% elif search_type == 'phrase' %}
+    {% if phrase %}
+      <div class="user-query">"{{ phrase }}"</div>
+    {% endif %}
+  {% else %}
+    {% if query %}
+      <div class="user-query">{{ query }}</div>
+    {% endif %}
+  {% endif %}
+
+  {% if results is not none %}
+    {% if results %}
+      {% for item in results %}
+        <div class="result-item">
+          {# If item is dict-like (from APIs), render structured view, otherwise plain #}
+          {% if item is mapping %}
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
+              <span class="pill pill-title">{{ item.title or 'Untitled' }}</span>
+              {% if item.positions %}
+                <span class="pill pill-pos">{{ item.positions|join(', ') }}</span>
+              {% endif %}
+              {% if item.chunk_index is defined %}
+                <span class="pill pill-meta">chunk {{ item.chunk_index }}</span>
+              {% endif %}
+              {% if item.score is defined %}
+                <span class="pill pill-score">score {{ '%.3f'|format(item.score) }}</span>
+              {% endif %}
+            </div>
+            <div class="snippet">{{ (item.text|default(''))[:400] }}</div>
+          {% else %}
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
+              <span class="pill pill-title">Result</span>
+            </div>
+            <div class="snippet">{{ item }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="no-results">No results found for your query.</div>
+    {% endif %}
+  {% endif %}
+</section>

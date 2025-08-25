@@ -1,0 +1,51 @@
+<form method="post" class="search-form" id="searchForm">
+  <fieldset class="search-options" aria-label="Search Mode">
+    {% for mode in ['normal','boolean','phrase','semantic'] %}
+      <label>
+        <input type="radio" name="search_type" value="{{ mode }}" {% if not search_type and mode=='normal' %}checked{% elif search_type==mode %}checked{% endif %} />
+        <span class="radio-custom"></span>
+        {{ mode|capitalize }}
+      </label>
+    {% endfor %}
+  </fieldset>
+
+  <div class="input-group">
+    <div id="normalFields" class="row" style="display:none">
+      <input type="text" name="query" value="{{ query }}" class="search-input" placeholder="Enter your query..." autocomplete="off" />
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="search-btn" aria-label="Search">Search</button>
+        <button type="button" class="clear-btn" aria-label="Clear form">Clear</button>
+      </div>
+    </div>
+
+    <div id="booleanFields" class="row-boolean" style="display:none">
+      <input type="text" name="query" value="{{ query }}" class="search-input" placeholder="First keyword..." autocomplete="off" />
+
+      <div class="select" id="boolSelect" aria-expanded="false" aria-disabled="false">
+        <button type="button" class="select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="boolSelectList">
+          <span id="boolSelectValue">{% if bool_op %}{{ bool_op }}{% else %}AND{% endif %}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.085l3.71-3.855a.75.75 0 1 1 1.08 1.04l-4.24 4.4a.75.75 0 0 1-1.08 0l-4.24-4.4a.75.75 0 0 1 .02-1.06z"/></svg>
+        </button>
+        <ul class="select-list" id="boolSelectList" role="listbox" tabindex="-1">
+          <li role="option" data-value="AND" aria-selected="{% if not bool_op or bool_op == 'AND' %}true{% else %}false{% endif %}">AND</li>
+          <li role="option" data-value="OR" aria-selected="{% if bool_op == 'OR' %}true{% else %}false{% endif %}">OR</li>
+        </ul>
+        <input type="hidden" name="bool_op" value="{% if bool_op %}{{ bool_op }}{% else %}AND{% endif %}">
+      </div>
+
+      <input type="text" name="query2" value="{{ query2 }}" class="search-input" placeholder="Second keyword..." autocomplete="off" />
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="search-btn" aria-label="Search">Search</button>
+        <button type="button" class="clear-btn" aria-label="Clear form">Clear</button>
+      </div>
+    </div>
+
+    <div id="phraseFields" class="row" style="display:none">
+      <input type="text" name="phrase" value="{{ phrase }}" class="search-input" placeholder="Enter phrase..." autocomplete="off" />
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="search-btn" aria-label="Search">Search</button>
+        <button type="button" class="clear-btn" aria-label="Clear form">Clear</button>
+      </div>
+    </div>
+  </div>
+</form>
