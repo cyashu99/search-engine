@@ -112,58 +112,6 @@ def index():
     return render_template('index.html', results=results, query=query, query2=query2, phrase=phrase, search_type=search_type, bool_op=bool_op)
 
 
-@app.route('/api/search', methods=['POST'])
-def api_search():
-    data = request.get_json()
-    query = data.get('query', '') if data else ''
-    results = []
-    if query:
-        search_results = simple_search_engine.search_keyword(search_index, titles, query)
-        for title, positions in search_results.items():
-            item = {'title': title, 'positions': positions}
-            for root, _, files in os.walk(DATASET):
-                if title in files:
-                    path = os.path.join(root, title)
-                    try:
-                        with open(path, 'r', encoding='utf-8') as fh:
-                            text = fh.read().replace('\n',' ')
-                        idx = text.lower().find(query.lower())
-                        if idx >= 0:
-                            start = max(0, idx-200)
-                            item['text'] = text[start:idx+len(query)+200]
-                        else:
-                            item['text'] = text[:400]
-                    except Exception:
-                        pass
-                    break
-            results.append(item)
-    return jsonify({'results': results, 'query': query})
-
-
-@app.route('/api/boolean_search', methods=['POST'])
-def api_boolean_search():
-    data = request.get_json()
-    keywords = data.get('keywords', []) if data else []
-    bool_op = data.get('bool_op', 'AND') if data else 'AND'
-    is_and = bool_op.upper() == 'AND'
-    results = []
-    if keywords and len(keywords) >= 2:
-        titles_list = simple_search_engine.search_keywords_bool(search_index, titles, keywords, is_and)
-        for title in titles_list:
-            item = {'title': title}
-            for root, _, files in os.walk(DATASET):
-                if title in files:
-                    path = os.path.join(root, title)
-                    try:
-                        with open(path, 'r', encoding='utf-8') as fh:
-                            item['text'] = fh.read().replace('\n',' ')[:400]
-                    except Exception:
-                        pass
-                    break
-            results.append(item)
-    return jsonify({'results': results, 'keywords': keywords, 'bool_op': bool_op})
-
-
 @app.route('/api/semantic_search', methods=['POST'])
 def api_semantic_search():
     data = request.get_json()
@@ -177,35 +125,6 @@ def api_semantic_search():
             cosine = score - 1.0
             results.append({'title': src.get('title'), 'chunk_index': src.get('chunk_index'), 'text': src.get('text'), 'score': float(cosine)})
     return jsonify({'results': results, 'query': query})
-
-
-@app.route('/api/phrase_search', methods=['POST'])
-def api_phrase_search():
-    data = request.get_json()
-    phrase = data.get('phrase', '') if data else ''
-    results = []
-    if phrase:
-        phrase_results = simple_search_engine.phrase_search(search_index, titles, phrase)
-        for title, positions in phrase_results.items():
-            item = {'title': title, 'positions': positions}
-            for root, _, files in os.walk(DATASET):
-                if title in files:
-                    path = os.path.join(root, title)
-                    try:
-                        with open(path, 'r', encoding='utf-8') as fh:
-                            text = fh.read().replace('\n',' ')
-                        idx = text.lower().find(phrase.lower())
-                        if idx >= 0:
-                            start = max(0, idx-200)
-                            item['text'] = text[start:idx+len(phrase)+200]
-                        else:
-                            item['text'] = text[:400]
-                    except Exception:
-                        pass
-                    break
-            results.append(item)
-    return jsonify({'results': results, 'phrase': phrase})
-
 
 if __name__ == '__main__':
     app.run(debug=True)
